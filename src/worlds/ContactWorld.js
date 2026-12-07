@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mesh, createWindmill, makeTextTexture } from '../utils/geoBuilders.js';
+import { posterMaterial } from '../utils/artDirection.js';
 import { PALETTE } from '../utils/colors.js';
 import { seededRandom } from '../utils/rng.js';
 
@@ -109,7 +110,7 @@ export function buildContactWorld() {
 
   // Business-card billboard near the end of the field, facing the approach
   const cardTex = businessCard();
-  const cardMat = new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.5, emissive: 0xffffff, emissiveMap: cardTex, emissiveIntensity: 0.35 });
+  const cardMat = posterMaterial(0xffffff, { map: cardTex, emissive: 0xffffff, emissiveMap: cardTex, emissiveIntensity: 0.35 });
   const CARD_Z = -40;
   // Faces +Z, toward the player driving down the path from the spawn end.
   const card = new THREE.Mesh(new THREE.PlaneGeometry(11, 6), cardMat);
