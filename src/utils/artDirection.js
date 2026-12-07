@@ -44,11 +44,13 @@ export function toonRamp(steps = 3) {
 export function posterMaterial(color, opts = {}) {
   return new THREE.MeshToonMaterial({
     color,
+    map: opts.map ?? null,
     gradientMap: toonRamp(),
     transparent: opts.transparent ?? false,
     opacity: opts.opacity ?? 1,
     side: opts.side ?? THREE.FrontSide,
     emissive: opts.emissive ?? 0x000000,
+    emissiveMap: opts.emissiveMap ?? null,
     emissiveIntensity: opts.emissiveIntensity ?? 0,
   });
 }
