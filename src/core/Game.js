@@ -229,6 +229,17 @@ export class Game {
     // driving back in rebuilds exactly the same foliage and lit windows.
     seedDecor(WORLD_SEEDS[id] ?? 1);
     const desc = builder();
+    // Trees, buildings and the rest of the scenery were flat-shaded with no
+    // line work, so only the vehicle read as inked and everything around it
+    // read as untouched 3D — one illustration style next to another. Builders
+    // that already ink something themselves (the hub's dragon) are left
+    // alone; addOutlines skips meshes it has already given a shell.
+    // Thickness is well above the vehicles' 0.0026: a lone prop silhouette
+    // against the sky has only one edge to read, where the truck's hundreds
+    // of adjoining panels reinforce each other into a bold line at the same
+    // value. minSize stays well above the vehicle default too, so door- and
+    // window-sized trim isn't redrawn across every building on the street.
+    addOutlines(desc.group, { thickness: 0.007, minSize: 0.4 });
 
     this._clearCurrentWorld();
     this.scene.add(desc.group);

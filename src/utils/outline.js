@@ -70,8 +70,12 @@ export function addOutlines(root, { thickness = 0.0026, color = 0x16240a, minSiz
   const box = new THREE.Box3();
   const size = new THREE.Vector3();
   const targets = [];
+  // `outlined` marks a mesh that already got a shell from an earlier call —
+  // a world's own props are inked once at build time, then the world's root
+  // group is inked again for anything that call missed. Without this flag
+  // the second pass would add a redundant second shell to the same mesh.
   root.traverse((o) => {
-    if (o.isMesh && o.geometry && !o.userData.isOutline) targets.push(o);
+    if (o.isMesh && o.geometry && !o.userData.isOutline && !o.userData.outlined) targets.push(o);
   });
 
   let added = 0, skipped = 0;
@@ -90,6 +94,7 @@ export function addOutlines(root, { thickness = 0.0026, color = 0x16240a, minSiz
     shell.renderOrder = (mesh.renderOrder || 0) - 1;
     shell.frustumCulled = mesh.frustumCulled;
     mesh.add(shell);
+    mesh.userData.outlined = true;
     added++;
   }
 
