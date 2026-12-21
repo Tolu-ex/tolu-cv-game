@@ -52,10 +52,6 @@ in this repo and cost real work.
 
 ## Art direction
 
-- [ ] **Outlines on the worlds.** `addOutlines` is applied to the truck and the
-      bike only, so the vehicles are inked and their surroundings are not.
-      Extending it to world props would make the whole thing read as one
-      illustration. Watch the draw-call count — the truck alone adds 500.
 - [ ] **The remaining `MeshStandardMaterial`s.** 13 survive on textured signage,
       tower windows and the Haarlem clock face, where `roughness` is live. They
       shade as smooth PBR in a cel-shaded scene, so the flat-vector conversion
@@ -79,6 +75,16 @@ in this repo and cost real work.
 
 ## Done
 
+- [x] Outlines on the worlds: `addOutlines` extended from the vehicles to
+      every world's own scenery (buildings, stalls, trees, lamps, windmills...),
+      so static props now ink the same way. Added an `InstancedMesh` guard
+      (the tulip field's instanced flowers would otherwise get one stray
+      outline shell instead of per-instance ones) and a `skipFlat` option
+      (unextruded ground/road/water planes have no silhouette edge for the
+      technique to draw, so it would either render nothing or, from behind,
+      a solid ink-coloured patch). Draw-call impact not yet measured in a
+      real browser — see the PR for per-world counts and what still needs
+      checking.
 - [x] Touch controls: on-screen throttle/brake and steering for touch-primary
       devices, keyboard hints hidden on the title screen and HUD when there
       is no keyboard

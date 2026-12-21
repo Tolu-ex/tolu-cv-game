@@ -230,6 +230,14 @@ export class Game {
     seedDecor(WORLD_SEEDS[id] ?? 1);
     const desc = builder();
 
+    // Ink the world's own scenery, not just the vehicles, so it reads as part
+    // of the same poster instead of shaded-but-line-less geometry behind an
+    // outlined truck. skipFlat matters here: unlike the vehicles, these worlds
+    // are built from many unextruded ground/road/water planes, and this
+    // technique has no silhouette edge to draw on a single flat face.
+    const worldInk = addOutlines(desc.group, { thickness: 0.0026, color: 0x1a2318, minSize: 0.1, skipFlat: true });
+    console.info(`[world:${id}] outlined ${worldInk.added} parts (${worldInk.skipped} skipped)`);
+
     this._clearCurrentWorld();
     this.scene.add(desc.group);
     this.currentWorldGroup = desc.group;
