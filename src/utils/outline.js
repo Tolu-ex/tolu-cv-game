@@ -54,8 +54,16 @@ const FRAG = /* glsl */`
  *                   than pure black against flat poster colour
  * @param minSize    skip parts smaller than this (in world units) — outlining
  *                   a wheel nut just muddies the silhouette
+ * @param skipFlat   skip meshes with no volume (a bounding-box dimension of
+ *                   ~0, i.e. an unextruded plane). The shell technique relies
+ *                   on a silhouette edge between faces; a single flat face
+ *                   has none, so its "shell" is just the same plane nudged
+ *                   along the normal — invisible from the front, and a solid
+ *                   ink-coloured patch if ever seen from behind. Off by
+ *                   default so existing callers (vehicles, which have no
+ *                   such flat parts) are unaffected.
  */
-export function addOutlines(root, { thickness = 0.0026, color = 0x16240a, minSize = 0.06 } = {}) {
+export function addOutlines(root, { thickness = 0.0026, color = 0x16240a, minSize = 0.06, skipFlat = false } = {}) {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       thickness: { value: thickness },
@@ -71,7 +79,11 @@ export function addOutlines(root, { thickness = 0.0026, color = 0x16240a, minSiz
   const size = new THREE.Vector3();
   const targets = [];
   root.traverse((o) => {
-    if (o.isMesh && o.geometry && !o.userData.isOutline) targets.push(o);
+    // InstancedMesh is excluded: it shares one geometry across many per-
+    // instance transforms, and a shell added as its child would render once
+    // at the instanced mesh's own (usually unused) transform rather than
+    // once per instance — a single stray outline, not a silhouette.
+    if (o.isMesh && !o.isInstancedMesh && o.geometry && !o.userData.isOutline && !o.userData.hasOutline) targets.push(o);
   });
 
   let added = 0, skipped = 0;
@@ -83,6 +95,7 @@ export function addOutlines(root, { thickness = 0.0026, color = 0x16240a, minSiz
     box.setFromObject(mesh);
     box.getSize(size);
     if (Math.max(size.x, size.y, size.z) < minSize) { skipped++; continue; }
+    if (skipFlat && Math.min(size.x, size.y, size.z) < 1e-4) { skipped++; continue; }
 
     const shell = new THREE.Mesh(mesh.geometry, material);
     shell.userData.isOutline = true;
@@ -90,6 +103,7 @@ export function addOutlines(root, { thickness = 0.0026, color = 0x16240a, minSiz
     shell.renderOrder = (mesh.renderOrder || 0) - 1;
     shell.frustumCulled = mesh.frustumCulled;
     mesh.add(shell);
+    mesh.userData.hasOutline = true; // guards against a second pass over the same tree re-inking this mesh
     added++;
   }
 
