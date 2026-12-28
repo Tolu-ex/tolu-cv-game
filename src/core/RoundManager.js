@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Bin, BIN_KINDS } from '../entities/Bin.js';
+import { posterMaterial } from '../utils/artDirection.js';
 
 /**
  * The collection round — the actual game.
@@ -74,8 +75,8 @@ export class RoundManager {
     const g = new THREE.Group();
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(4.2, 5.4, 32),
-      new THREE.MeshStandardMaterial({
-        color: 0x8fd400, emissive: 0x8fd400, emissiveIntensity: 0.9,
+      posterMaterial(0x8fd400, {
+        emissive: 0x8fd400, emissiveIntensity: 0.9,
         transparent: true, opacity: 0.5, side: THREE.DoubleSide,
       }),
     );
@@ -85,8 +86,8 @@ export class RoundManager {
 
     const pad = new THREE.Mesh(
       new THREE.CircleGeometry(4.2, 32),
-      new THREE.MeshStandardMaterial({
-        color: 0x2b5a1a, emissive: 0x4e8f1c, emissiveIntensity: 0.35,
+      posterMaterial(0x2b5a1a, {
+        emissive: 0x4e8f1c, emissiveIntensity: 0.35,
         transparent: true, opacity: 0.35,
       }),
     );

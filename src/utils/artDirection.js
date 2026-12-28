@@ -40,15 +40,25 @@ export function toonRamp(steps = 3) {
   return tex;
 }
 
-/** Flat cel-shaded surface — the default for nearly everything. */
+/**
+ * Flat cel-shaded surface — the default for nearly everything.
+ *
+ * Takes a `map` and `emissiveMap` so textured surfaces (signage, lit windows,
+ * dial faces) can go through the same toon ramp as everything else. PBR-only
+ * inputs like roughness and metalness have no toon equivalent and stay
+ * unsupported on purpose — `MeshToonMaterial` doesn't expose a `flatShading`
+ * switch either, so low-poly parts shade smooth here, not faceted.
+ */
 export function posterMaterial(color, opts = {}) {
   return new THREE.MeshToonMaterial({
     color,
     gradientMap: toonRamp(),
+    map: opts.map ?? null,
     transparent: opts.transparent ?? false,
     opacity: opts.opacity ?? 1,
     side: opts.side ?? THREE.FrontSide,
     emissive: opts.emissive ?? 0x000000,
+    emissiveMap: opts.emissiveMap ?? null,
     emissiveIntensity: opts.emissiveIntensity ?? 0,
   });
 }
